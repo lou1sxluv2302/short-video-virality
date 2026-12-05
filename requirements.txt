@@ -1,0 +1,49 @@
+# Direct dependencies, pinned to the working .venv (Python 3.11, Windows, 2026-12-04).
+# Full environment incl. transitive packages: requirements.lock.txt
+# PyTorch is installed separately (CUDA 12 build, shares cuBLAS/cuDNN with CTranslate2):
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+# Build tooling: older setuptools has known CVEs (pip-audit 2026-12-04)
+setuptools>=84.1.0
+
+# Data access
+huggingface_hub==2.5.0
+pandas==3.1.2
+pyarrow==26.0.1
+numpy==2.4.6
+
+# Video / audio
+opencv-python-headless==5.1.0.95
+av==18.1.1
+librosa==0.11.0
+soundfile==0.14.0
+pillow==13.0.0
+
+# ASR / OCR / text
+faster-whisper==1.2.1
+easyocr==1.7.2
+sentence-transformers==6.3.0
+sentencepiece==0.2.3
+protobuf==7.36.2
+
+# Video-type labelling: local VLM (Qwen3-VL, 4-bit) and Claude API backend (src/labeling/vlm_classify.py)
+transformers==5.24.1
+accelerate==1.16.0
+bitsandbytes==0.50.2
+anthropic==2.16.0
+
+# Modelling (CPU); shap and matplotlib are for the SHAP and figure steps (P3/P4)
+scikit-learn==1.9.1
+scipy==1.17.1
+lightgbm==4.7.0
+statsmodels==0.15.0
+shap==0.51.0
+matplotlib==3.11.2
+
+# Tests
+pytest==9.2.0
+
+# Beat tracking (src/extract/beat_this_beats.py). torchaudio has no build for torch 2.14; the cu126 2.11
+# wheel works for MelSpectrogram (pure Python): pip install torchaudio==2.11.0 --no-deps --index-url https://download.pytorch.org/whl/cu126
+beat-this==1.1.0
+einops==0.8.2
+rotary-embedding-torch==0.9.2

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dựng theo nhạc?</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#6b7385; --line:#dfe3ea; --accent:#2f6fde;
+          --ok:#1f9d55; --warn:#c98a00; --err:#c62828; --tip:#eef4ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#11141a; --card:#1a1f28; --ink:#e8ebf1; --muted:#9aa3b5; --line:#2c3340; --accent:#5b8ff0;
+            --ok:#3cc47c; --warn:#e0a826; --err:#ef6464; --tip:#1c2740; }
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         padding-bottom:calc(150px + env(safe-area-inset-bottom)); }
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line);
+           padding:8px 12px; padding-top:calc(8px + env(safe-area-inset-top)); display:flex; gap:8px; align-items:center; }
+  header .title { font-weight:600; font-size:17px; flex:1; }
+  .iconbtn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px;
+             padding:6px 10px; font-size:14px; text-decoration:none; }
+  main { max-width:640px; margin:0 auto; padding:10px 12px; }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:4px 0 8px; }
+  .bar div { height:100%; background:var(--accent); width:0; }
+  .info { background:var(--tip); border-radius:10px; padding:9px 11px; font-size:14px; margin:8px 0; }
+  .info summary { font-weight:600; cursor:pointer; }
+  .info ul { margin:6px 0 0; padding-left:18px; }
+  .videowrap { background:#000; border-radius:12px; overflow:hidden; }
+  video { display:block; width:100%; max-height:58vh; background:#000; }
+  .muted { color:var(--muted); font-size:13px; }
+  footer { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line);
+           padding:10px 12px calc(10px + env(safe-area-inset-bottom)); z-index:5; }
+  .answers { display:grid; grid-template-columns:1fr 1fr; gap:8px; max-width:640px; margin:0 auto; }
+  .ans { border:2px solid var(--line); background:var(--bg); color:var(--ink); border-radius:12px; padding:14px 6px;
+         font-size:17px; font-weight:600; }
+  .ans.unsure { grid-column:1 / -1; padding:9px; font-size:15px; font-weight:500; }
+  .ans.on.co { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .ans.on.khong { background:var(--err); border-color:var(--err); color:#fff; }
+  .ans.on.khong_chac { background:var(--warn); border-color:var(--warn); color:#fff; }
+  .nav { display:flex; gap:8px; max-width:640px; margin:8px auto 0; }
+  .nav button { flex:1; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:10px; padding:9px; font-size:15px; }
+  .toast { position:fixed; left:50%; transform:translateX(-50%); top:70px; background:var(--ink); color:var(--bg);
+           padding:6px 12px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .2s; z-index:9; }
+  .toast.show { opacity:.92; }
+</style>
+</head>
+<body>
+<header>
+  <span class="title">Dựng theo nhạc? <span id="pos" class="muted"></span></span>
+  <a class="iconbtn" href="/">Trang chính</a>
+</header>
+<main>
+  <div class="bar"><div id="bar"></div></div>
+  <div id="count" class="muted"></div>
+  <details class="info" id="def">
+    <summary>Định nghĩa (bấm để xem)</summary>
+    <p><b>CÓ</b> = video ghép từ <b>≥ 3 cảnh hoặc ảnh khác nhau</b> (cắt hoặc chuyển cảnh) <b>VÀ</b> nhạc là nền chính, không có lời nói dẫn dắt.</p>
+    <ul>
+      <li>Nội dung gì cũng được: sản phẩm, địa điểm, đồ ăn, before/after, quy trình tua nhanh, highlight thể thao, cắt từ phim.</li>
+      <li><b>Không cần cắt đúng beat.</b> Chỉ hỏi: video có phải là một đoạn dựng đặt lên nhạc không.</li>
+    </ul>
+    <p><b>Có người thuyết minh/nói dẫn dắt → luôn là KHÔNG</b>, kể cả khi ghép nhiều cảnh và có nhạc nền nhỏ (công thức nấu ăn có lời, điểm tin, hướng dẫn có lời). Ngoại lệ: <b>trending sound</b> có giọng nói/giọng đọc được dùng làm nền cho cảnh ghép (giọng không mô tả đúng cảnh đang chiếu) → tính là nhạc → <b>CÓ</b>.</p>
+    <p>Lời nói <b>chỉ ở vài giây đầu</b> (câu mở đầu, hook) rồi phần lớn video là cảnh ghép trên nhạc → <b>CÓ</b>. Xét phần chiếm đa số thời lượng.</p>
+    <p><b>KHÔNG</b> = một cảnh liền hoặc rất ít cắt; người nói/thuyết minh dẫn dắt nội dung (tắt lời là mất ý); âm thanh chủ yếu là tiếng thật (tiếng hiện trường, ASMR); nhảy hoặc lip-sync một cảnh liền.</p>
+    <p class="muted">Phân vân thật sự thì bấm "Không chắc". Mở tiếng khi xem. Không cần xem hết video, 10-15 giây đầu thường đủ.</p>
+  </details>
+  <div class="info" id="check"><b>Kiểm tra nhanh:</b> có người nói/thuyết minh dẫn dắt nội dung → <b>Không</b>, dù có nhiều cảnh và có nhạc nền. Chỉ <b>Có</b> khi tắt lời nói đi vẫn là một đoạn dựng trên nhạc (thường là video không có lời nói). <b>Ngoại lệ:</b> trending sound có giọng nói (một câu/đoạn đọc viral, không mô tả đúng cảnh đang chiếu, đặt dưới video nào cũng được) tính là nhạc → <b>Có</b>.</div>
+  <div class="info" id="recheck" hidden>🔁 <b>Xem lại</b> theo định nghĩa đã chốt: video này anh từng chọn "Có" nhưng có lời nói.</div>
+  <div class="videowrap"><video id="vid" controls playsinline preload="auto"></video></div>
+  <p class="muted" id="hint"></p>
+</main>
+<footer>
+  <div class="answers">
+    <button class="ans co" data-v="co">Có</button>
+    <button class="ans khong" data-v="khong">Không</button>
+    <button class="ans unsure khong_chac" data-v="khong_chac">Không chắc</button>
+  </div>
+  <div class="nav"><button id="prev">← Trước</button><button id="next">Sau →</button></div>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+let order = [], state = {}, i = 0, recheck = {};
+const $ = id => document.getElementById(id);
+const vid = $("vid");
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1200); }
+
+// fixed shuffled order (seed 42) so the order is not the old labelling order
+function shuffled(arr, seed) {
+  let s = seed >>> 0; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+  const a = arr.slice();
+  for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }
+  return a;
+}
+
+function render() {
+  const stt = order[i];
+  $("pos").textContent = `(${i + 1}/${order.length})`;
+  const done = order.filter(s => state[s]).length;
+  $("count").textContent = `Đã gán ${done}/${order.length}`;
+  $("bar").style.width = (100 * done / order.length) + "%";
+  vid.src = "/video/" + stt;
+  const cur = state[stt] && state[stt].music;
+  document.querySelectorAll(".ans").forEach(b => b.classList.toggle("on", b.dataset.v === cur));
+  $("hint").textContent = cur ? "Đã gán - bấm nút khác để sửa." : "";
+  $("recheck").hidden = !(recheck[stt] && !cur);
+  $("prev").disabled = i === 0;
+}
+
+function go(k) { i = Math.max(0, Math.min(order.length - 1, k)); render(); window.scrollTo(0, 0); }
+function nextTodo() {
+  for (let k = 1; k <= order.length; k++) { const j = (i + k) % order.length; if (!state[order[j]]) return go(j); }
+  toast("Xong cả " + order.length + " video. Cảm ơn!"); render();
+}
+
+async function save(v) {
+  const stt = order[i];
+  const data = { music: v, at: new Date().toISOString() };
+  const r = await fetch("/api/review_save", { method: "POST", headers: { "Content-Type": "application/json" },
+                                              body: JSON.stringify({ kind: "music", stt, data }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) { toast("Lỗi lưu: " + (j.error || r.status)); return; }
+  state[stt] = data; toast("Đã lưu"); setTimeout(nextTodo, 250);
+}
+
+document.querySelectorAll(".ans").forEach(b => b.onclick = () => save(b.dataset.v));
+$("prev").onclick = () => go(i - 1);
+$("next").onclick = () => go(i + 1);
+
+(async () => {
+  const [items, rev] = await Promise.all([fetch("/api/items").then(r => r.json()), fetch("/api/review").then(r => r.json())]);
+  state = (rev.state && rev.state.music) || {};
+  recheck = (rev.state && rev.state.music_first_attempt) || {};
+  const base = shuffled(items.map(x => x.stt), 42);
+  // videos to re-check under the settled definition come first
+  order = [...base.filter(s => recheck[s] && !state[s]), ...base.filter(s => !(recheck[s] && !state[s]))];
+  if (!Object.keys(state).length) $("def").open = true;
+  const first = order.findIndex(s => !state[s]);
+  go(first < 0 ? 0 : first);
+})();
+</script>
+</body>
+</html>

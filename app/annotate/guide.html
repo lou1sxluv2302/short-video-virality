@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hướng dẫn gán nhãn</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#6b7385; --line:#dfe3ea; --accent:#2f6fde;
+          --ok:#1f9d55; --warn:#c98a00; --tip:#eef4ff; --no:#fdeeee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#11141a; --card:#1a1f28; --ink:#e8ebf1; --muted:#9aa3b5; --line:#2c3340; --accent:#5b8ff0;
+            --ok:#3cc47c; --warn:#e0a826; --tip:#1c2740; --no:#3a2224; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line);
+           padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top)); display:flex; align-items:center; gap:10px; }
+  header h1 { font-size:17px; margin:0; flex:1; }
+  .btn { display:inline-block; border:0; background:var(--accent); color:#fff; border-radius:10px;
+         padding:9px 14px; font-size:15px; font-weight:600; text-decoration:none; }
+  main { max-width:680px; margin:0 auto; padding:12px 14px 40px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0; }
+  h2 { font-size:18px; margin:0 0 8px; }
+  h3 { font-size:15px; margin:14px 0 6px; }
+  p { margin:6px 0; }
+  ol, ul { padding-left:22px; margin:6px 0; }
+  li { margin:4px 0; }
+  .muted { color:var(--muted); font-size:14px; }
+  .toc a { color:var(--accent); text-decoration:none; }
+  .toc ol { columns:2; column-gap:18px; font-size:15px; }
+  .tip { background:var(--tip); border-radius:10px; padding:10px 12px; margin:10px 0; font-size:15px; }
+  .no { background:var(--no); border-radius:10px; padding:10px 12px; margin:10px 0; font-size:15px; }
+  code, .k { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:14px; background:var(--bg);
+             border:1px solid var(--line); border-radius:6px; padding:0 5px; }
+  .type { border-top:1px solid var(--line); padding:10px 0; }
+  .type:first-of-type { border-top:0; }
+  .type b { font-size:16px; }
+  .type .eg { color:var(--muted); font-size:14px; }
+  .vs { border-left:3px solid var(--accent); padding:2px 0 2px 10px; margin:10px 0; }
+  .vs b { display:block; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  td, th { border-top:1px solid var(--line); padding:7px 6px; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  .step { display:flex; gap:10px; margin:8px 0; }
+  .step .n { flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff;
+             font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:13px; background:#ffe9b3; color:#6b4b00; }
+  .end { text-align:center; margin:22px 0 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hướng dẫn gán nhãn</h1>
+  <a class="btn" href="/">Vào gán nhãn ▶</a>
+</header>
+<main>
+
+<section>
+  <h2>Mục tiêu</h2>
+  <p>Gán nhãn <b>150 video</b> TikTok. Video nào cũng cần <b>dạng video</b> và <b>độ chắc chắn</b>. Video có nhãn <span class="pill">Đếm cắt</span> cần thêm số cắt trong 15 giây đầu và đánh giá cắt có theo beat không: 40 video #1-#40 (đã xong) và <b>20 video rải rác trong #41-#150</b> (vòng 2, đếm mù).</p>
+  <p>Nhãn tay dùng làm "đáp án" để chấm máy (phân loại dạng video tự động, bộ phát hiện cắt), nên quan trọng nhất là <b>nhất quán</b>, chưa cần nhanh.</p>
+  <div class="tip"><b>Ước lượng thời gian:</b> khoảng 1 phút/video thường, 2-3 phút/video có đếm cắt. Tổng cộng khoảng 3-4 giờ, chia làm nhiều đợt.</div>
+</section>
+
+<section class="toc">
+  <h2>Mục lục</h2>
+  <ol>
+    <li><a href="#rules">Nguyên tắc</a></li>
+    <li><a href="#flow">Các bước mỗi video</a></li>
+    <li><a href="#types">11 dạng video</a></li>
+    <li><a href="#doubt">Khi phân vân</a></li>
+    <li><a href="#cert">Độ chắc chắn</a></li>
+    <li><a href="#cuts">Đếm cắt</a></li>
+    <li><a href="#beat">Cắt theo beat</a></li>
+    <li><a href="#app">Mẹo dùng trang</a></li>
+    <li><a href="#plan">Lịch gán</a></li>
+  </ol>
+</section>
+
+<section id="rules">
+  <h2>1. Nguyên tắc</h2>
+  <ul>
+    <li><b>Bật tiếng</b> (tai nghe càng tốt). Nhiều dạng chỉ phân biệt được bằng âm thanh: talking, lipsync, ASMR, beat.</li>
+    <li><b>Xem hết video.</b> Video dài hơn 60 giây thì xem ít nhất 60 giây đầu, rồi lướt phần còn lại.</li>
+    <li><b>Gán mù:</b> không tra video trên TikTok, không xem lượt xem, followers hay đặc trưng máy tính ra. Trang gán nhãn cố ý không hiện các thông tin này.</li>
+    <li><b>Gán theo nội dung video</b>, không theo việc mình thích hay không, hay đoán video có viral không.</li>
+    <li>Không chắc thì cứ chọn phương án hợp lý nhất, hạ <b>độ chắc chắn</b> xuống 1 và ghi lý do ngắn vào ghi chú. Đừng bỏ trống.</li>
+  </ul>
+</section>
+
+<section id="flow">
+  <h2>2. Các bước mỗi video</h2>
+  <div class="step"><span class="n">1</span><div>Bấm play, <b>xem hết</b> ở tốc độ 1x, có tiếng.</div></div>
+  <div class="step"><span class="n">2</span><div>Chọn <b>Dạng chính</b>: đúng một dạng, theo phần chiếm nhiều thời lượng nhất hoặc mục đích chính của video.</div></div>
+  <div class="step"><span class="n">3</span><div><b>Dạng phụ</b>: chỉ chọn khi video thật sự pha trộn hai dạng. Không thì để "Không có".</div></div>
+  <div class="step"><span class="n">4</span><div>Chọn <b>Độ chắc chắn</b> 1, 2 hoặc 3.</div></div>
+  <div class="step"><span class="n">5</span><div>Nếu có nhãn <span class="pill">Đếm cắt</span>: <b>đếm cắt</b> (<a href="#cuts">mục 6</a>) rồi chọn <b>Cắt theo beat</b> (<a href="#beat">mục 7</a>).</div></div>
+  <div class="step"><span class="n">6</span><div>Ghi chú nếu cần (bắt buộc khi chọn <code>other</code>). Bấm <b>Tiếp ▶</b>.</div></div>
+  <p class="muted">Mọi lựa chọn tự lưu ngay khi bấm, hiện "Đã lưu ✓" ở thanh dưới. Bấm lại nút đang chọn để bỏ chọn.</p>
+</section>
+
+<section id="types">
+  <h2>3. 11 dạng video</h2>
+  <p class="muted">Cập nhật 2026-12-02 sau 40 video đầu: thêm <b>showcase</b> và <b>process</b>, thu hẹp <b>moment</b>.</p>
+  <div class="type"><b>montage</b> - Montage ghép cảnh theo nhạc
+    <p><b>Phần dựng tạo nên video:</b> ghép từ <b>3 cảnh khác nhau trở lên</b>, nhạc là "xương sống", không có lời dẫn chính. Nội dung là không khí, cảm xúc hoặc một chủ đề chung, không phải một sản phẩm hay một quy trình.</p>
+    <p><b>Câu hỏi kiểm tra:</b> nếu xếp các cảnh theo thứ tự khác, video có còn ý nghĩa tương tự không? Có → montage.</p>
+    <p class="eg">Ví dụ: chuyến du lịch ghép cảnh, recap sự kiện, "một ngày của tôi" ghép theo nhạc, lookbook nhiều bộ đồ, edit phim/idol, tổng hợp nhiều clip thú cưng.</p>
+    <p class="eg"><b>Không phải montage:</b> 1-2 cảnh liền dù có nhạc (xét theo nội dung) · có lời dẫn kể/giải thích (→ talking) · giới thiệu một sản phẩm, địa điểm cụ thể (→ showcase) · các bước làm ra một thứ (→ process) · trước-sau (→ transform) · nhảy là chính (→ dance).</p>
+    <p class="eg">Có khớp beat hay không <b>không</b> quyết định montage. Việc khớp beat được ghi riêng.</p></div>
+  <div class="type"><b>dance</b> - Nhảy theo trend
+    <p>Nhảy hoặc vũ đạo là nội dung chính.</p>
+    <p class="eg">Ví dụ: nhảy challenge, cover vũ đạo, nhóm nhảy.</p></div>
+  <div class="type"><b>talking</b> - Talking head, kể chuyện, dạy học
+    <p>Lời nói (người trên hình hoặc lời dẫn) truyền tải nội dung chính.</p>
+    <p class="eg">Ví dụ: chia sẻ quan điểm, review sản phẩm, hướng dẫn nấu ăn có thuyết minh, tin tức, storytime.</p></div>
+  <div class="type"><b>transform</b> - Biến đổi, before-after, reveal
+    <p>Có trạng thái trước và sau rõ ràng, điểm nhấn là kết quả.</p>
+    <p class="eg">Ví dụ: makeup trước-sau, dọn phòng, cắt tóc, độ xe, giảm cân, mở hộp lộ kết quả.</p></div>
+  <div class="type"><b>skit</b> - Skit, POV, hài
+    <p>Tình huống diễn có kịch bản, thường có nhân vật và "punchline".</p>
+    <p class="eg">Ví dụ: POV khách hàng khó tính, một người đóng nhiều vai, prank dàn dựng.</p></div>
+  <div class="type"><b>asmr</b> - ASMR, satisfying
+    <p>Trọng tâm là âm thanh hoặc thao tác gây thoả mãn.</p>
+    <p class="eg">Ví dụ: cắt xà phòng, slime, mukbang tiếng nhai, sơn tường mượt, rửa xe áp lực.</p></div>
+  <div class="type"><b>moment</b> - Khoảnh khắc thật
+    <p><b>Máy quay "bắt" được một sự việc thật:</b> một khoảnh khắc, thường 1 cảnh liền hoặc rất ít cắt, không kịch bản, không diễn. Giá trị nằm ở chính khoảnh khắc đó (dễ thương, bất ngờ, hài tự nhiên, cảm động).</p>
+    <p><b>Câu hỏi kiểm tra:</b> nếu không có ai quay, chuyện này có vẫn xảy ra không? Có → moment.</p>
+    <p class="eg">Ví dụ: mèo làm trò, em bé phản ứng, phản ứng thật khi nhận quà, sự cố trên đường, khoảnh khắc ở concert/sân vận động, thiên nhiên bất ngờ.</p>
+    <p class="eg"><b>Không phải moment:</b> có kịch bản, diễn (→ skit) · nhiều khoảnh khắc ghép theo nhạc (→ montage) · daily routine ghép cảnh (→ montage, hoặc talking nếu có kể) · các bước làm (→ process) · cho xem sản phẩm (→ showcase).</p></div>
+  <div class="type"><b>lipsync</b> - Lip-sync, âm thanh trend
+    <p>Nhép theo lời hoặc diễn theo một âm thanh có sẵn (sound trend).</p>
+    <p class="eg">Ví dụ: nhép lời bài hát, nhép đoạn hội thoại phim, biểu cảm theo sound viral.</p></div>
+  <div class="type"><b>showcase</b> - Giới thiệu sản phẩm, dịch vụ, địa điểm
+    <p>Mục đích chính là cho xem một thứ <b>đã hoàn thiện</b>: sản phẩm, dịch vụ, cửa hàng, nhà hàng, xe, nhà. Thường quay cận cảnh kèm nhạc hoặc chữ, không có lời dẫn chính.</p>
+    <p class="eg">Ví dụ: quay sản phẩm kèm nhạc, gói hàng, giới thiệu nhà hàng, show xe độ, show nội thất, show mũ/figure.</p></div>
+  <div class="type"><b>process</b> - Quy trình, thao tác nghề
+    <p>Cho xem <b>các bước</b> làm ra một thứ hoặc thực hiện một công việc, không có thuyết minh dẫn dắt.</p>
+    <p class="eg">Ví dụ: nấu ăn, pha chế, làm mi, làm răng giả, trồng cây, sửa chữa, vẽ.</p></div>
+  <div class="type"><b>other</b> - Khác
+    <p>Không thuộc các dạng trên. <b>Bắt buộc</b> ghi rõ là dạng gì trong ghi chú (ví dụ "slideshow ảnh tĩnh", "livestream cắt lại", "game play").</p></div>
+</section>
+
+<section id="doubt">
+  <h2>4. Khi phân vân</h2>
+  <div class="vs"><b>montage hay transform?</b>Nếu điểm nhấn là kết quả trước/sau → <code>transform</code>.</div>
+  <div class="vs"><b>skit hay lipsync?</b>Nếu dùng lời thoại có sẵn để nhép → <code>lipsync</code>. Tự nói lời thoại của mình → <code>skit</code>.</div>
+  <div class="vs"><b>talking hay montage?</b>Thử tưởng tượng tắt lời dẫn: nếu mất nội dung chính → <code>talking</code>.</div>
+  <div class="vs"><b>dance hay lipsync?</b>Nếu vũ đạo là chính → <code>dance</code>.</div>
+  <div class="vs"><b>montage nhưng không khớp beat?</b>Vẫn chọn <code>montage</code>. Việc khớp beat hay không ghi ở phần đếm cắt.</div>
+  <div class="vs"><b>montage hay moment?</b>Đếm số khoảnh khắc: <b>1 sự việc</b>, ít cắt → <code>moment</code>. <b>Từ 3 cảnh/khoảnh khắc khác nhau</b> được chọn và ghép theo nhạc → <code>montage</code>.</div>
+  <div class="vs"><b>moment hay skit?</b>Có dàn dựng, có kịch bản → <code>skit</code>. Quay lại điều tự nhiên xảy ra → <code>moment</code>.</div>
+  <div class="vs"><b>talking hay asmr (vd. nấu ăn)?</b>Có thuyết minh giải thích → <code>talking</code>. Chỉ có tiếng thao tác, không lời → <code>asmr</code>.</div>
+  <div class="vs"><b>showcase hay talking?</b>Lời dẫn (giọng nói) truyền tải nội dung chính → <code>talking</code>. Chỉ có nhạc hoặc chữ → <code>showcase</code>.</div>
+  <div class="vs"><b>showcase hay process?</b>Cho xem thứ đã hoàn thiện → <code>showcase</code>. Cho xem các bước làm ra nó → <code>process</code>.</div>
+  <div class="vs"><b>process hay asmr?</b>Trọng tâm là cách làm, tay nghề → <code>process</code>. Trọng tâm là âm thanh, cảm giác thoả mãn → <code>asmr</code>.</div>
+  <div class="vs"><b>process hay transform?</b>Điểm nhấn là kết quả trước-sau → <code>transform</code>. Điểm nhấn là các bước → <code>process</code>.</div>
+  <div class="vs"><b>showcase hay montage?</b>Giới thiệu một sản phẩm, địa điểm cụ thể → <code>showcase</code>, kể cả khi dựng nhiều cảnh theo nhạc. Việc cắt theo beat vẫn được đo riêng.</div>
+  <div class="tip">Gặp trường hợp khó lặp lại nhiều lần? Ghi chú lại rồi báo Claude để bổ sung quy tắc. Sửa quy tắc sớm (trong 20 video đầu) đỡ phải gán lại.</div>
+</section>
+
+<section id="cert">
+  <h2>5. Độ chắc chắn</h2>
+  <table>
+    <tr><th>Mức</th><th>Khi nào</th></tr>
+    <tr><td><b>3</b> chắc chắn</td><td>Người khác xem cũng gần như chắc chắn chọn giống mình.</td></tr>
+    <tr><td><b>2</b> khá chắc</td><td>Nghiêng rõ về một dạng nhưng có yếu tố của dạng khác.</td></tr>
+    <tr><td><b>1</b> đoán</td><td>Phân vân giữa hai dạng ngang nhau, hoặc video khó hiểu. Nên ghi chú lý do.</td></tr>
+  </table>
+</section>
+
+<section id="cuts">
+  <h2>6. Đếm cắt <span class="pill">Đếm cắt</span></h2>
+  <p>Đếm số lần cắt trong <b>15 giây đầu</b>, hoặc cả video nếu ngắn hơn 15 giây.</p>
+  <h3>Cách bấm</h3>
+  <div class="step"><span class="n">1</span><div>Bấm <b>Đếm từ đầu</b>: số đếm về 0, video quay về 0 s, phát ở <b>0,25x</b> và tự dừng ở 15 s.</div></div>
+  <div class="step"><span class="n">2</span><div>Mỗi lần thấy cắt thì bấm <b>+1 cắt</b>. Lỡ bấm thừa thì bấm <b>-1</b>.</div></div>
+  <div class="step"><span class="n">3</span><div>Không chắc thì bấm <b>Đếm từ đầu</b> lại để đếm lần hai, lấy kết quả lần sau.</div></div>
+  <h3>Tính là 1 cắt</h3>
+  <ul>
+    <li>Hình chuyển <b>đột ngột</b> sang cảnh khác hoặc góc máy khác.</li>
+    <li><b>Jump cut</b>: cùng cảnh nhưng hình "nhảy" (người đổi tư thế, vị trí đột ngột).</li>
+    <li>Chuyển cảnh có hiệu ứng (mờ dần, trượt, xoay): tính <b>1</b> lần.</li>
+  </ul>
+  <h3>Không tính</h3>
+  <div class="no">
+    <ul style="margin:0">
+      <li>Máy quay lia, zoom, di chuyển liên tục (không có điểm ngắt).</li>
+      <li>Đèn flash, chớp sáng, ánh đèn sân khấu đổi màu.</li>
+      <li>Chữ, sticker, emoji, filter xuất hiện hoặc biến mất.</li>
+    </ul>
+  </div>
+  <p>Không có lần cắt nào thì vẫn phải có số <b>0</b>: bấm "Đếm từ đầu" là số về 0, không để trống.</p>
+  <div class="tip"><b>Vòng 2 (20 video trong #41-#150):</b> chỉ cần <b>tổng số cắt trong 15 giây đầu</b>. Nên bấm "Đếm từ đầu" để video tự dừng đúng ở 15 s, rồi nhập số cắt bằng "+1"/"-1" (bấm lúc video chạy hay sau khi xem xong đều được). Sau 15 s nút "+1" bị khoá.</div>
+  <div class="tip"><b>Mẹo:</b> ở 0,25x, cắt nhanh trong montage vẫn thấy rõ. Đặt ngón cái sẵn trên nút "+1" và mắt nhìn vào video, đừng nhìn xuống số đếm.</div>
+</section>
+
+<section id="beat">
+  <h2>7. Cắt theo beat</h2>
+  <p>Đếm xong, bấm play lại ở <b>1x</b> và nghe <b>cả video</b> (không chỉ 15 giây đầu). Chọn:</p>
+  <table>
+    <tr><th>Nhãn</th><th>Khi nào</th></tr>
+    <tr><td><b>Có</b></td><td>Phần lớn lần cắt rơi đúng nhịp nhạc (cảm giác "cắt theo phách").</td></tr>
+    <tr><td><b>Một phần</b></td><td>Chỉ một số đoạn khớp nhịp, đoạn khác không.</td></tr>
+    <tr><td><b>Không</b></td><td>Có nhạc rõ và đủ cắt, nhưng cắt không theo nhịp.</td></tr>
+    <tr><td><b>N/A</b></td><td>Cả video có ít hơn 3 cắt, hoặc không có nhạc/beat rõ.</td></tr>
+  </table>
+  <div class="tip"><b>Quan trọng:</b> video có 0-2 cắt thì chọn <b>N/A</b>, không chọn "Không". "Không" chỉ dành cho video đủ cắt và có nhạc rõ nhưng cắt lệch nhịp. Trang sẽ nhắc khi số cắt dưới 3.</div>
+  <div class="tip">Cắt hơi sớm hoặc hơi muộn so với beat nhưng <b>đều đặn</b> vẫn tính là "Có".</div>
+</section>
+
+<section id="app">
+  <h2>8. Mẹo dùng trang</h2>
+  <ul>
+    <li><b>Lưu tự động</b> mỗi lần bấm. Đóng trang giữa chừng cũng không mất nhãn. Lần sau mở lại, trang tự nhảy tới video chưa xong.</li>
+    <li><b>Danh sách</b> (góc trên phải): lưới 150 ô. <span style="color:var(--ok)">Xanh</span> = xong, <span style="color:var(--warn)">vàng</span> = dở, trắng = chưa làm, chấm cam = có đếm cắt. Bấm vào ô để mở video đó.</li>
+    <li>Nút <b>0,25x / 0,5x / 1x</b> dưới video để đổi tốc độ bất kỳ lúc nào.</li>
+    <li>Điện thoại: <i>Share → Add to Home Screen</i> để mở bằng một chạm như app.</li>
+    <li>Thấy <b>"Lỗi lưu"</b>:
+      <ul>
+        <li>Kiểm tra Tailscale trên điện thoại còn bật không.</li>
+        <li>PC có bị Sleep không. PC phải bật và không được Sleep.</li>
+        <li>File CSV có đang mở bằng Excel trên PC không. Đóng Excel rồi bấm lại.</li>
+      </ul></li>
+    <li>Không tải được trang: server có thể đã tắt. Chạy <code>app\annotate\start_annotate.bat</code> trên PC.</li>
+  </ul>
+</section>
+
+<section id="plan">
+  <h2>9. Lịch gán</h2>
+  <ol>
+    <li><b>Đợt thử: 20 video đầu.</b> Gặp dạng khó phân biệt thì báo Claude để sửa quy tắc, rồi xem lại 20 video này.</li>
+    <li><b>Các đợt tiếp theo: 30-50 video/đợt</b> để tránh mệt. Mệt thì dừng, nhãn gán lúc mệt kém nhất quán.</li>
+    <li><b>Sau khi đếm xong 40 video #1-#40</b>: báo Claude chạy kiểm chứng phát hiện cắt. (Đã xong 2026-12-02.)</li>
+    <li><b>Trang Xem lại</b> (<a href="/review">/review</a>): xem lại dạng video của 40 video đầu theo bảng mới, sửa nhãn beat, kiểm tra các video mà máy và tay đếm cắt lệch nhiều. Nên làm trước khi gán tiếp từ #41. (Đã xong 2026-12-02.)</li>
+    <li><b>Gán tiếp #41-#150</b>, trong đó có 20 video đếm cắt vòng 2. Xong 20 video này thì báo Claude chạy lại kiểm chứng cắt.</li>
+    <li><b>Sau ít nhất một tuần</b>: gán lại 30 video mà không xem nhãn cũ, để đo độ nhất quán của chính mình (Cohen's κ). Claude sẽ chuẩn bị trang riêng cho bước này.</li>
+  </ol>
+</section>
+
+<div class="end"><a class="btn" href="/">Vào gán nhãn ▶</a></div>
+</main>
+</body>
+</html>

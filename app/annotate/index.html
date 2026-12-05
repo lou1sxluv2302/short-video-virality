@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Gán nhãn video</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d2330; --muted: #6b7385; --line: #dfe3ea;
+    --accent: #2f6fde; --accent-ink: #fff; --ok: #1f9d55; --warn: #c98a00; --err: #c62828;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11141a; --card: #1a1f28; --ink: #e8ebf1; --muted: #9aa3b5; --line: #2c3340;
+            --accent: #5b8ff0; --ok: #3cc47c; --warn: #e0a826; --err: #ef6464; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }  /* class display rules must not override hidden */
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line);
+           padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top));
+           display: flex; align-items: center; gap: 10px; }
+  header .title { font-weight: 600; font-size: 17px; }
+  header .prog { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  header .prog > div { height: 100%; background: var(--ok); width: 0; transition: width .3s; }
+  header .count { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .iconbtn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px;
+             padding: 6px 10px; font-size: 14px; }
+  main { max-width: 640px; margin: 0 auto; padding: 10px 12px; }
+  .videowrap { background: #000; border-radius: 12px; overflow: hidden; position: relative; }
+  video { display: block; width: 100%; max-height: 62vh; background: #000; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--line); }
+  .pill.cut { background: #ffe9b3; color: #6b4b00; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+  section h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px;
+          padding: 9px 11px; font-size: 14px; min-height: 40px; }
+  .chip small { display: block; color: var(--muted); font-size: 11px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .chip.on small { color: var(--accent-ink); opacity: .85; }
+  .chip:disabled { opacity: .35; }
+  .speed .chip { min-height: 34px; padding: 5px 10px; }
+  .counter { display: flex; align-items: center; gap: 10px; }
+  .counter .num { font-size: 32px; font-weight: 700; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+  .bigbtn { flex: 1; border: 0; border-radius: 12px; padding: 16px; font-size: 18px; font-weight: 600;
+            background: var(--accent); color: var(--accent-ink); }
+  .smallbtn { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px 14px; font-size: 16px; }
+  input[type=text] { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px;
+                     background: var(--bg); color: var(--ink); }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+           padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; z-index: 5; }
+  footer .navbtn { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 12px; padding: 12px 16px; font-size: 16px; }
+  footer .next { flex: 1; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  #status { font-size: 12px; min-width: 70px; text-align: center; }
+  #status.ok { color: var(--ok); } #status.err { color: var(--err); } #status.busy { color: var(--muted); }
+  .warn { color: var(--warn); font-size: 13px; margin-top: 6px; }
+  #listview { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+  .cell { position: relative; border: 1px solid var(--line); border-radius: 8px; padding: 10px 0; text-align: center;
+          background: var(--card); color: var(--ink); font-variant-numeric: tabular-nums; font-size: 14px; }
+  .cell.done { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .cell.part { background: var(--warn); color: #fff; border-color: var(--warn); }
+  .cell.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .cell .dot { position: absolute; top: 3px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: #e07b00; }
+  .cell.done .dot, .cell.part .dot { background: #fff; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 6px; }
+  details td { border-top: 1px solid var(--line); padding: 4px; vertical-align: top; }
+  details ul { padding-left: 18px; margin: 6px 0; font-size: 13px; }
+  .toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+           padding: 8px 14px; border-radius: 10px; font-size: 14px; z-index: 10; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <span class="title" id="title">#-</span>
+  <div class="prog"><div id="progbar"></div></div>
+  <span class="count" id="count">0/0</span>
+  <button class="iconbtn" id="btnList">Danh sách</button>
+  <a class="iconbtn" href="/guide" style="text-decoration:none" aria-label="Hướng dẫn">?</a>
+</header>
+
+<main>
+  <div id="editview">
+    <div class="videowrap">
+      <video id="vid" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="row">
+      <span class="muted" id="meta"></span>
+      <span class="pill cut" id="cutpill" hidden>Đếm cắt</span>
+      <span style="flex:1"></span>
+      <span class="muted" id="clock">0,0 s</span>
+    </div>
+    <div class="row speed chips" id="speeds"></div>
+
+    <section>
+      <h2>Dạng chính</h2>
+      <div class="chips" id="dang_chinh"></div>
+      <div class="warn" id="warnOther" hidden>Chọn "other" thì ghi rõ dạng gì vào ô ghi chú.</div>
+    </section>
+
+    <section>
+      <h2>Dạng phụ <span class="muted" style="text-transform:none">(chỉ khi video pha trộn rõ)</span></h2>
+      <div class="chips" id="dang_phu"></div>
+    </section>
+
+    <section>
+      <h2>Độ chắc chắn</h2>
+      <div class="chips" id="do_chac_chan"></div>
+    </section>
+
+    <section id="cutsec" hidden>
+      <h2>Số cắt trong 15 giây đầu</h2>
+      <div class="muted" style="margin-bottom:8px">Bấm "Đếm từ đầu": video quay về 0 s, phát ở 0,25x và tự dừng ở 15 s. Đếm số cắt rồi bấm "+1" cho mỗi cắt (bấm ngay lúc thấy hoặc sau khi xem xong đều được). Chỉ đếm 15 giây đầu: sau 15 s nút "+1" bị khoá.</div>
+      <div class="row">
+        <button class="smallbtn" id="btnCountStart">Đếm từ đầu</button>
+        <span class="muted" id="countHint"></span>
+      </div>
+      <div class="counter">
+        <button class="smallbtn" id="btnMinus">-1</button>
+        <span class="num" id="cutnum">-</span>
+        <button class="bigbtn" id="btnPlus">+1 cắt</button>
+      </div>
+      <h2 style="margin-top:14px">Cắt theo beat <span class="muted" style="text-transform:none">(nghe ở 1x, cả video)</span></h2>
+      <div class="chips" id="cat_theo_beat"></div>
+      <div class="warn" id="warnNa" hidden></div>
+    </section>
+
+    <section>
+      <h2>Ghi chú</h2>
+      <input type="text" id="ghi_chu" placeholder="Không bắt buộc" autocomplete="off">
+    </section>
+
+    <section>
+      <details>
+        <summary>Hướng dẫn nhanh</summary>
+        <p style="margin:6px 0"><a href="/guide" style="color:var(--accent)">Mở hướng dẫn đầy đủ →</a></p>
+        <table id="guideTable"></table>
+        <ul>
+          <li><b>montage / transform:</b> điểm nhấn là kết quả trước-sau thì chọn transform.</li>
+          <li><b>skit / lipsync:</b> nhép theo lời thoại có sẵn thì chọn lipsync.</li>
+          <li><b>talking / montage:</b> tắt lời dẫn mà mất nội dung chính thì chọn talking.</li>
+          <li><b>dance / lipsync:</b> vũ đạo là chính thì chọn dance.</li>
+          <li><b>montage không khớp beat:</b> vẫn chọn montage.</li>
+          <li><b>montage:</b> từ 3 cảnh khác nhau ghép theo nhạc, không lời dẫn chính; đổi thứ tự cảnh mà ý nghĩa tương tự.</li>
+          <li><b>moment:</b> 1 sự việc thật, ít cắt, không kịch bản; không ai quay thì chuyện vẫn xảy ra.</li>
+          <li><b>montage / moment:</b> 1 sự việc → moment; từ 3 khoảnh khắc ghép theo nhạc → montage.</li>
+          <li><b>moment / skit:</b> có dàn dựng, kịch bản thì chọn skit.</li>
+          <li><b>showcase / talking:</b> lời dẫn truyền tải nội dung chính thì chọn talking; chỉ nhạc/chữ thì chọn showcase.</li>
+          <li><b>showcase / process:</b> cho xem thứ đã hoàn thiện thì chọn showcase; cho xem các bước làm thì chọn process.</li>
+          <li><b>process / asmr:</b> trọng tâm là cách làm thì chọn process; trọng tâm là âm thanh, cảm giác thoả mãn thì chọn asmr.</li>
+          <li><b>process / transform:</b> điểm nhấn là kết quả trước-sau thì chọn transform.</li>
+          <li><b>moment:</b> chỉ dùng cho khoảnh khắc tự nhiên (thú cưng, trẻ em, bất ngờ), không dùng cho quy trình hay giới thiệu sản phẩm.</li>
+          <li><b>talking / asmr:</b> có thuyết minh thì chọn talking; chỉ tiếng thao tác thì chọn asmr.</li>
+          <li><b>Tính là cắt:</b> chuyển đột ngột sang cảnh/góc khác, jump cut; chuyển mờ hoặc có hiệu ứng tính 1. <b>Không tính:</b> lia/zoom liên tục, flash, chữ/sticker.</li>
+          <li><b>Beat:</b> co = phần lớn cắt khớp; mot_phan = một số đoạn; khong; na = dưới 3 cắt hoặc không có beat rõ.</li>
+          <li>Bật tiếng, xem hết video (dài hơn 60 s thì xem ít nhất 60 s đầu).</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+
+  <div id="listview">
+    <div class="row">
+      <span class="chip" style="background:var(--ok);color:#fff;border-color:var(--ok)">Xong</span>
+      <span class="chip" style="background:var(--warn);color:#fff;border-color:var(--warn)">Dở</span>
+      <span class="chip">Chưa</span>
+      <span class="muted">● = có đếm cắt</span>
+    </div>
+    <div class="row">
+      <button class="smallbtn" id="btnFirstTodo">Tới video chưa xong đầu tiên</button>
+      <a class="smallbtn" href="/review" style="text-decoration:none">Xem lại nhãn cũ</a>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<footer>
+  <button class="navbtn" id="btnPrev">◀</button>
+  <span id="status"></span>
+  <button class="navbtn next" id="btnNext">Tiếp ▶</button>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const TYPES = [
+  ["montage", "Montage", "≥3 cảnh ghép theo nhạc"],
+  ["dance", "Dance", "nhảy trend"],
+  ["talking", "Talking", "nói, kể, dạy"],
+  ["transform", "Transform", "trước-sau, reveal"],
+  ["skit", "Skit", "POV, hài, diễn"],
+  ["asmr", "ASMR", "satisfying"],
+  ["moment", "Moment", "1 sự việc thật, không diễn"],
+  ["lipsync", "Lip-sync", "nhép, âm thanh trend"],
+  ["showcase", "Showcase", "giới thiệu SP/dịch vụ/địa điểm"],
+  ["process", "Process", "quy trình, thao tác nghề"],
+  ["other", "Other", "khác, ghi chú"],
+];
+const CERT = [["1", "1 - đoán"], ["2", "2 - khá chắc"], ["3", "3 - chắc chắn"]];
+const BEAT = [["co", "Có"], ["mot_phan", "Một phần"], ["khong", "Không"], ["na", "N/A"]];
+const SPEEDS = [0.25, 0.5, 1];
+
+let items = [], idx = 0, saveTimer = null, pending = {}, counting = false;
+const $ = id => document.getElementById(id);
+const vid = $("vid");
+
+function isDone(it) {
+  return it.dang_chinh && it.do_chac_chan && (!it.cut || (it.so_cat_15s_dau !== "" && it.cat_theo_beat));
+}
+function isPart(it) {
+  return !isDone(it) && (it.dang_chinh || it.do_chac_chan || it.so_cat_15s_dau !== "" || it.cat_theo_beat || it.dang_phu);
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 2200);
+}
+function setStatus(text, cls) { const s = $("status"); s.textContent = text; s.className = cls || ""; }
+
+function chipGroup(el, opts, field, {allowNone = false} = {}) {
+  el.innerHTML = "";
+  const all = allowNone ? [["", "Không có"], ...opts] : opts;
+  for (const [val, label, sub] of all) {
+    const b = document.createElement("button");
+    b.className = "chip"; b.dataset.val = val;
+    b.innerHTML = label + (sub ? `<small>${sub}</small>` : "");
+    b.onclick = () => {
+      const it = items[idx];
+      let v = val;
+      if (!allowNone && it[field] === val) v = "";   // tap again to clear
+      setField(field, v);
+    };
+    el.appendChild(b);
+  }
+}
+
+function setField(field, value) {
+  const it = items[idx];
+  if (field === "dang_chinh" && value && it.dang_phu === value) { it.dang_phu = ""; pending.dang_phu = ""; }
+  it[field] = value; pending[field] = value;
+  render(false);
+  scheduleSave();
+}
+
+function scheduleSave() {
+  setStatus("Đang lưu…", "busy");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 400);
+}
+
+async function flush() {
+  clearTimeout(saveTimer);
+  if (!Object.keys(pending).length) return true;
+  const it = items[idx], fields = pending; pending = {};
+  try {
+    const r = await fetch("/api/save", {method: "POST", headers: {"Content-Type": "application/json"},
+                                        body: JSON.stringify({stt: it.stt, fields})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "Lỗi lưu");
+    setStatus("Đã lưu ✓", "ok");
+    updateProgress();
+    return true;
+  } catch (e) {
+    pending = {...fields, ...pending};
+    setStatus("Lỗi lưu", "err"); toast(e.message || "Mất kết nối, thử lại");
+    return false;
+  }
+}
+
+function updateProgress() {
+  const done = items.filter(isDone).length;
+  $("count").textContent = `${done}/${items.length}`;
+  $("progbar").style.width = (items.length ? 100 * done / items.length : 0) + "%";
+}
+
+function render(loadVideo = true) {
+  const it = items[idx];
+  if (!it) return;
+  $("title").textContent = "#" + it.stt;
+  $("meta").textContent = `${idx + 1}/${items.length} · ${it.pid}`;
+  $("cutpill").hidden = !it.cut;
+  $("cutsec").hidden = !it.cut;
+  if (loadVideo) {
+    counting = false;
+    vid.src = "/video/" + it.stt;
+    vid.playbackRate = 1;
+    $("countHint").textContent = "";
+    $("ghi_chu").value = it.ghi_chu || "";
+    localStorage.setItem("annot_idx", idx);
+  }
+  for (const f of ["dang_chinh", "dang_phu", "do_chac_chan", "cat_theo_beat"]) {
+    for (const b of $(f).children) b.classList.toggle("on", b.dataset.val === (it[f] || ""));
+  }
+  for (const b of $("dang_phu").children) b.disabled = !!b.dataset.val && b.dataset.val === it.dang_chinh;
+  $("cutnum").textContent = it.so_cat_15s_dau === "" ? "-" : it.so_cat_15s_dau;
+  $("warnOther").hidden = !(it.dang_chinh === "other" && !(it.ghi_chu || "").trim());
+  const few = it.cut && it.so_cat_15s_dau !== "" && Number(it.so_cat_15s_dau) < 3 && it.cat_theo_beat !== "na";
+  const shortVid = vid.duration && vid.duration <= 15;
+  $("warnNa").hidden = !few;
+  $("warnNa").textContent = shortVid
+    ? "Video ≤ 15 s có dưới 3 cắt: theo quy tắc chọn N/A."
+    : "Dưới 3 cắt trong 15 s đầu: nếu cả video cũng dưới 3 cắt, chọn N/A.";
+  for (const b of $("speeds").children) b.classList.toggle("on", Number(b.dataset.val) === vid.playbackRate);
+  $("btnPrev").disabled = idx === 0;
+  $("btnNext").textContent = idx === items.length - 1 ? "Xong ✓" : "Tiếp ▶";
+  updateProgress();
+}
+
+async function go(newIdx) {
+  if (newIdx < 0 || newIdx >= items.length) return;
+  syncNote();
+  await flush();
+  idx = newIdx;
+  showList(false);
+  render(true);
+  window.scrollTo({top: 0});
+}
+
+function syncNote() {
+  const it = items[idx], v = $("ghi_chu").value.trim();
+  if ((it.ghi_chu || "") !== v) { it.ghi_chu = v; pending.ghi_chu = v; }
+}
+
+function showList(on) {
+  $("listview").style.display = on ? "block" : "none";
+  $("editview").style.display = on ? "none" : "block";
+  $("btnList").textContent = on ? "Quay lại" : "Danh sách";
+  if (on) { vid.pause(); buildGrid(); }
+}
+
+function buildGrid() {
+  const g = $("grid"); g.innerHTML = "";
+  items.forEach((it, i) => {
+    const c = document.createElement("button");
+    c.className = "cell" + (isDone(it) ? " done" : isPart(it) ? " part" : "") + (i === idx ? " cur" : "");
+    c.innerHTML = it.stt + (it.cut ? '<span class="dot"></span>' : "");
+    c.onclick = () => go(i);
+    g.appendChild(c);
+  });
+}
+
+function firstTodo() { const i = items.findIndex(it => !isDone(it)); return i < 0 ? 0 : i; }
+
+// --- cut counting ---
+// Round-2 rows ("blind"): every +1 also records the video time of the tap, so cuts
+// can be matched to the detector by time without the annotator seeing its output.
+const WINDOW_S = 15;
+let taps = {}, blindExtra = {}, tapTimer = null;   // blindExtra keeps other saved fields (e.g. first attempt)
+function saveTaps(stt) {
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => fetch("/api/review_save", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({kind: "blind", stt, data: {...(blindExtra[stt] || {}), taps: taps[stt] || []}})})
+    .catch(() => toast("Lỗi lưu thời điểm bấm")), 300);
+}
+function setCut(n) { setField("so_cat_15s_dau", String(Math.max(0, n))); }
+$("btnPlus").onclick = () => {
+  const it = items[idx];
+  if (vid.currentTime > WINDOW_S + 0.05) { toast("Đã qua 15 s, không đếm thêm"); return; }
+  setCut((it.so_cat_15s_dau === "" ? 0 : Number(it.so_cat_15s_dau)) + 1);
+  if (it.blind) { (taps[it.stt] ||= []).push(Math.round(vid.currentTime * 100) / 100); saveTaps(it.stt); }
+  if (navigator.vibrate) navigator.vibrate(15);
+};
+$("btnMinus").onclick = () => {
+  const it = items[idx]; setCut((it.so_cat_15s_dau === "" ? 0 : Number(it.so_cat_15s_dau)) - 1);
+  if (it.blind && taps[it.stt]?.length) { taps[it.stt].pop(); saveTaps(it.stt); }
+};
+$("btnCountStart").onclick = () => {
+  const it = items[idx];
+  if (it.blind) { taps[it.stt] = []; saveTaps(it.stt); }
+  setCut(0);
+  counting = true;
+  vid.currentTime = 0; vid.playbackRate = 0.25; vid.play();
+  $("countHint").textContent = "Đang đếm… tự dừng ở 15 s";
+  render(false);
+};
+vid.addEventListener("timeupdate", () => {
+  $("clock").textContent = vid.currentTime.toFixed(1).replace(".", ",") + " s";
+  if (counting && vid.currentTime >= 15) {
+    vid.pause(); counting = false;
+    $("countHint").textContent = "Đã tới 15 s. Kiểm tra lại số cắt.";
+    vid.playbackRate = 1; render(false);
+  }
+});
+vid.addEventListener("ended", () => {
+  if (counting) { counting = false; $("countHint").textContent = "Video ngắn hơn 15 s, đã đếm hết video."; }
+});
+vid.addEventListener("ratechange", () => render(false));
+vid.addEventListener("loadedmetadata", () => render(false));
+vid.addEventListener("error", () => toast("Không tải được video"));
+
+// --- static UI ---
+chipGroup($("dang_chinh"), TYPES, "dang_chinh");
+chipGroup($("dang_phu"), TYPES.map(([v, l]) => [v, l]), "dang_phu", {allowNone: true});
+chipGroup($("do_chac_chan"), CERT, "do_chac_chan");
+chipGroup($("cat_theo_beat"), BEAT, "cat_theo_beat");
+for (const s of SPEEDS) {
+  const b = document.createElement("button");
+  b.className = "chip"; b.dataset.val = s; b.textContent = s + "x";
+  b.onclick = () => { vid.playbackRate = s; };
+  $("speeds").appendChild(b);
+}
+$("guideTable").innerHTML = TYPES.map(([v, l, d]) => `<tr><td><b>${v}</b></td><td>${d}</td></tr>`).join("");
+$("ghi_chu").addEventListener("input", () => {
+  syncNote(); scheduleSave();
+  $("warnOther").hidden = !(items[idx].dang_chinh === "other" && !items[idx].ghi_chu);
+});
+$("btnPrev").onclick = () => go(idx - 1);
+$("btnNext").onclick = async () => {
+  syncNote();
+  const it = items[idx];
+  if (!isDone(it)) toast("Video này chưa gán đủ, vẫn chuyển tiếp");
+  if (idx === items.length - 1) { await flush(); showList(true); return; }
+  go(idx + 1);
+};
+$("btnList").onclick = async () => {
+  const on = $("listview").style.display !== "block";
+  if (on) { syncNote(); await flush(); }
+  showList(on);
+};
+$("btnFirstTodo").onclick = () => go(firstTodo());
+window.addEventListener("pagehide", () => {
+  syncNote();
+  if (Object.keys(pending).length)
+    navigator.sendBeacon("/api/save", new Blob([JSON.stringify({stt: items[idx].stt, fields: pending})],
+                                               {type: "application/json"}));
+});
+
+(async () => {
+  if (!localStorage.getItem("annot_guide_seen")) {   // first visit: show the guide once
+    localStorage.setItem("annot_guide_seen", "1");
+    location.href = "/guide";
+    return;
+  }
+  try {
+    items = await (await fetch("/api/items")).json();
+    const rv = await (await fetch("/api/review")).json();
+    for (const [stt, s] of Object.entries(rv.state?.blind || {})) {
+      const {taps: t, ...rest} = s; taps[stt] = t || []; blindExtra[stt] = rest;
+    }
+  } catch (e) { toast("Không kết nối được server"); return; }
+  const saved = Number(localStorage.getItem("annot_idx"));
+  idx = Number.isInteger(saved) && saved < items.length && !isDone(items[saved]) ? saved : firstTodo();
+  render(true);
+})();
+</script>
+</body>
+</html>

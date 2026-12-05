@@ -1,0 +1,84 @@
+# --- SMP-Video license: never commit raw data or derivative works ---
+/data/
+/models/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.wav
+*.mp3
+*.m4a
+*.parquet
+*.feather
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.cbm
+*.ckpt
+*.bin
+*.h5
+*.gguf
+*.tflite
+*.jsonl
+/frames/
+/reports/**/*.csv
+/notebooks/**/*.csv
+# Hand labels contain SMP video/user ids: keep local, only guidelines are public
+/annotation/*
+!/annotation/.gitkeep
+!/annotation/*.md
+
+# --- Secrets ---
+.env
+.env.*
+*.token
+*.env
+*.pem
+*.key
+cookies*.txt
+*.cookies
+**/.claude/settings.local.json
+
+# --- Environment / tooling ---
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.claude/settings.local.json
+/logs/
+catboost_info/
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+# agent notes may quote ids/handles: review before publishing
+/.claude/agent-memory/
+
+# personal Claude Code notes
+CLAUDE.local.md
+
+# --- Self-collected TikTok set (decided 2026-12-04) ---
+# A1: reports that name TikTok accounts stay local
+/reports/analysis_plan_tiktok_self.md
+/reports/analysis_plan_tiktok_self_review.md
+/reports/data_collection_design.md
+/reports/haiku_plan_tiktok_self.md
+/reports/pilot_tiktok_pipeline.md
+/reports/tiktok_data_check.md
+# A2: collection code is not published
+/src/collect/
+
+# --- Safety net (pre-publish audit 2026-12-05) ---
+*.csv
+*.log
+**/backup/
+/notebooks/**/*.ipynb
+/reports/**/*.json
+# collection dependencies (yt-dlp, curl_cffi): local only, like /src/collect/
+/requirements.collect.txt
